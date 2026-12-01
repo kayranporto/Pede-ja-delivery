@@ -100,8 +100,10 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_empresa_id uuid := new.empresa_id;
+  v_empresa_id uuid;
 begin
+  v_empresa_id := new.empresa_id;
+
   update public.empresas
   set taxa_plataforma_percentual = case
     when private.empresa_plano_pago_ativo(v_empresa_id::text) then 0
