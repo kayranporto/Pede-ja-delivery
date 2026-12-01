@@ -25,6 +25,8 @@ test("somente plano mensal pago e ativo isenta a comissão", () => {
   assert.match(sql, /coalesce\(p\.preco_mensal, 0\) > 0/);
   assert.match(sql, /a\.status = 'ativa'/);
   assert.match(sql, /a\.periodo_fim is null or a\.periodo_fim >= now\(\)/);
+  assert.match(sql, /now\(\) \+ interval '1 month'/);
+  assert.match(sql, /a\.periodo_fim < now\(\) then 'expirada'/);
   assert.match(sql, /drop constraint if exists empresas_sem_comissao_check/);
 });
 
