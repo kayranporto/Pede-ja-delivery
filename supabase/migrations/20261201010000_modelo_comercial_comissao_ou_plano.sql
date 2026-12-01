@@ -100,7 +100,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_empresa_id uuid := coalesce(new.empresa_id, old.empresa_id);
+  v_empresa_id uuid := new.empresa_id;
 begin
   update public.empresas
   set taxa_plataforma_percentual = case
@@ -110,7 +110,7 @@ begin
   updated_at = now()
   where id = v_empresa_id;
 
-  return coalesce(new, old);
+  return new;
 end;
 $$;
 
@@ -329,7 +329,7 @@ begin
     into v_tipo_cupom
     from public.cupons c
     where upper(c.codigo) = v_codigo
-      and (c.empresa_id is null or c.empresa_id = v_empresa_id)
+      and (c.empresa_id is null or c.empresa_id::text = v_empresa_id::text)
     order by (c.empresa_id is not null) desc
     limit 1;
 
