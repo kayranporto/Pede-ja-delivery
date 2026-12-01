@@ -104,16 +104,24 @@
     if (!plano) return;
     const p = plano.plano || {};
     const a = plano.assinatura || {};
-    document.getElementById("planoNome43").textContent = p.nome || "Plano";
-    document.getElementById("planoDescricao43").textContent = p.descricao || "Configuração de assinatura da sua empresa.";
+    const cobranca = plano.cobranca || {};
+    const porComissao = cobranca.modelo !== "assinatura";
+    document.getElementById("planoNome43").textContent = porComissao ? "Por comissão" : (p.nome || "Plano");
+    document.getElementById("planoDescricao43").textContent = porComissao
+      ? "Sem mensalidade. Você paga 5% sobre os produtos dos pedidos entregues."
+      : (p.descricao || "Configuração de assinatura da sua empresa.");
     const status = document.getElementById("planoStatus43");
-    status.textContent = String(a.status || "—").replace("inadimplente", "pagamento pendente");
-    status.className = statusClasse(a.status);
-    document.getElementById("planoPreco43").textContent = fmtPreco(p.preco_mensal, p.moeda);
+    status.textContent = porComissao ? "Comissão de 5%" : "Plano pago ativo";
+    status.className = porComissao ? "" : statusClasse(a.status);
+    document.getElementById("planoPreco43").textContent = porComissao
+      ? "5% por pedido entregue"
+      : fmtPreco(p.preco_mensal, p.moeda);
 
-    let periodo = `Início: ${fmtData(a.inicio_em)}`;
-    if (a.status === "trial" && a.trial_fim_em) periodo = `Trial até ${fmtData(a.trial_fim_em)}`;
-    else if (a.periodo_fim) periodo = `Período até ${fmtData(a.periodo_fim)}`;
+    let periodo = porComissao
+      ? "Sem mensalidade; comissão somente sobre pedidos entregues."
+      : `Início: ${fmtData(a.inicio_em)}`;
+    if (!porComissao && a.status === "trial" && a.trial_fim_em) periodo = `Trial até ${fmtData(a.trial_fim_em)}`;
+    else if (!porComissao && a.periodo_fim) periodo = `Período até ${fmtData(a.periodo_fim)}`;
     document.getElementById("planoPeriodo43").textContent = periodo;
 
     const uso = document.getElementById("planoUso43");
@@ -127,12 +135,12 @@
     const info = document.getElementById("planoInfo43");
     const titulo = info.querySelector("h3");
     const texto = info.querySelector("p");
-    if (p.interno) {
-      titulo.textContent = "Plano técnico de compatibilidade";
-      texto.textContent = "Sua operação continua sem limites enquanto os planos comerciais, preços e condições de cobrança não forem configurados pelo administrador da plataforma.";
+    if (porComissao) {
+      titulo.textContent = "Modelo por comissão";
+      texto.textContent = "Não há mensalidade. O PedeJá registra 5% de comissão sobre o valor dos produtos, descontados os cupons aplicáveis aos produtos, somente quando o pedido é entregue. A taxa de entrega fica fora da base e pedidos cancelados têm a comissão estornada. Ao contratar um plano mensal pago e ter o pagamento confirmado, a comissão passa a 0%.";
     } else {
       titulo.textContent = "Limites aplicados pela assinatura";
-      texto.textContent = "Novas unidades, produtos, funcionários e pedidos mensais respeitam os limites configurados para este plano. Trial vencido ou assinatura inativa bloqueia novos consumos sem apagar dados existentes.";
+      texto.textContent = "Seu plano mensal está ativo e isenta a comissão sobre pedidos. Novas unidades, produtos, funcionários e pedidos mensais respeitam os limites configurados para este plano.";
     }
     const meta = document.getElementById("planoMeta43");
     meta.replaceChildren();
