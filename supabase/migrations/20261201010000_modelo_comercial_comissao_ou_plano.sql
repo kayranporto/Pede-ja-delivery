@@ -310,13 +310,29 @@ begin
     return new;
   end if;
 
-  select e.id, e.taxa_plataforma_percentual
-  into v_empresa_id, v_percentual
+  select e.id
+  into v_empresa_id
   from public.empresas e
   where e.id::text = new.empresa_id
   limit 1;
 
-  if v_empresa_id is null or coalesce(v_percentual, 0) <= 0 then
+  if v_empresa_id is null then
+    return new;
+  end if;
+
+  -- A data de vencimento pode passar sem um job agendado; por isso a taxa
+  -- efetiva é recalculada no momento da entrega, e não depende só da coluna.
+  v_percentual := case
+    when private.empresa_plano_pago_ativo(v_empresa_id::text) then 0
+    else 5
+  end;
+
+  update public.empresas
+  set taxa_plataforma_percentual = v_percentual,
+      updated_at = now()
+  where id = v_empresa_id;
+
+  if v_percentual <= 0 then
     return new;
   end if;
 
@@ -665,10 +681,12 @@ begin
 
   insert into public.empresa_assinaturas (
     empresa_id, plano_id, status, inicio_em, trial_fim_em,
-    cancelada_em, updated_at
+    periodo_inicio, periodo_fim, cancelada_em, updated_at
   ) values (
     v_empresa, p_plano_id, p_status, now(),
     case when p_status = 'trial' then now() + make_interval(days => v_trial) else null end,
+    case when p_status = 'ativa' and coalesce(v_plano.preco_mensal, 0) > 0 then now() else null end,
+    case when p_status = 'ativa' and coalesce(v_plano.preco_mensal, 0) > 0 then now() + interval '1 month' else null end,
     case when p_status = 'cancelada' then now() else null end,
     now()
   )
@@ -677,8 +695,8 @@ begin
     status = excluded.status,
     inicio_em = now(),
     trial_fim_em = excluded.trial_fim_em,
-    periodo_inicio = case when excluded.status = 'ativa' then now() else null end,
-    periodo_fim = null,
+    periodo_inicio = excluded.periodo_inicio,
+    periodo_fim = excluded.periodo_fim,
     cancelada_em = excluded.cancelada_em,
     updated_at = now()
   returning * into v_assinatura;
@@ -714,7 +732,11 @@ begin
       'plano_id', p.id,
       'plano_nome', p.nome,
       'plano_slug', p.slug,
-      'status', case when a.status = 'trial' and a.trial_fim_em <= now() then 'expirada' else a.status end,
+      'status', case
+        when a.status = 'trial' and a.trial_fim_em <= now() then 'expirada'
+        when a.status = 'ativa' and p.preco_mensal > 0 and a.periodo_fim is not null and a.periodo_fim < now() then 'expirada'
+        else a.status
+      end,
       'modelo_cobranca', case when private.empresa_plano_pago_ativo(e.id::text) then 'assinatura' else 'comissao' end,
       'comissao_percentual', case when private.empresa_plano_pago_ativo(e.id::text) then 0 else 5 end,
       'inicio_em', a.inicio_em,
