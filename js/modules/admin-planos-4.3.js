@@ -87,6 +87,7 @@
       </div>
       <article class="plans-card plans-subscription">
         <h3>Assinatura por restaurante</h3>
+        <p class="plans-note">Cobrança: plano mensal pago e ativo = 0% de comissão. Sem plano pago, plano vencido, inadimplente ou cancelado = 5% por pedido entregue. Marque “Ativa” em um plano pago somente depois de confirmar o recebimento da mensalidade.</p>
         <div class="plans-subscription-grid">
           <div class="plans-field"><label for="assinaturaEmpresa43">Restaurante</label><select id="assinaturaEmpresa43"></select></div>
           <div class="plans-field"><label for="assinaturaPlano43">Plano</label><select id="assinaturaPlano43"></select></div>
@@ -94,7 +95,7 @@
           <div class="plans-field"><label for="assinaturaTrial43">Trial (dias)</label><input id="assinaturaTrial43" type="number" min="1" max="365" step="1" placeholder="Do plano"></div>
           <button id="assinaturaSalvar43" type="button">Aplicar assinatura</button>
         </div>
-        <div class="plans-table-wrap"><table class="plans-table"><thead><tr><th>Restaurante</th><th>Plano</th><th>Status</th><th>Início</th><th>Fim do trial</th></tr></thead><tbody id="assinaturasAdminLista43"></tbody></table></div>
+        <div class="plans-table-wrap"><table class="plans-table"><thead><tr><th>Restaurante</th><th>Plano</th><th>Status</th><th>Cobrança</th><th>Início</th><th>Fim do trial</th></tr></thead><tbody id="assinaturasAdminLista43"></tbody></table></div>
       </article>`;
     main.append(section);
     if (typeof window.__ADMIN_MOSTRAR_SECAO__ === "function") {
@@ -246,11 +247,11 @@
     const tbody = document.getElementById("assinaturasAdminLista43");
     tbody.replaceChildren();
     if (!assinaturas.length) {
-      const tr = document.createElement("tr"); const td = document.createElement("td"); td.colSpan = 5; td.textContent = "Nenhuma assinatura encontrada."; tr.append(td); tbody.append(tr); return;
+      const tr = document.createElement("tr"); const td = document.createElement("td"); td.colSpan = 6; td.textContent = "Nenhuma assinatura encontrada."; tr.append(td); tbody.append(tr); return;
     }
     assinaturas.forEach((item) => {
       const tr = document.createElement("tr");
-      [item.empresa_nome, item.plano_nome, item.status, dataBr(item.inicio_em), dataBr(item.trial_fim_em)].forEach((texto) => { const td = document.createElement("td"); td.textContent = texto || "—"; tr.append(td); });
+      [item.empresa_nome, item.plano_nome, item.status, item.modelo_cobranca === "assinatura" ? "Plano pago • 0%" : "Comissão • 5%", dataBr(item.inicio_em), dataBr(item.trial_fim_em)].forEach((texto) => { const td = document.createElement("td"); td.textContent = texto || "—"; tr.append(td); });
       tr.addEventListener("click", () => {
         document.getElementById("assinaturaEmpresa43").value = String(item.empresa_id);
         document.getElementById("assinaturaPlano43").value = String(item.plano_id);

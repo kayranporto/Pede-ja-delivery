@@ -719,7 +719,7 @@ Cada fase, por definição do próprio projeto, exige migration revisada + teste
 2. **Qual provedor de geocodificação/rota viária será adotado?** O frete por Haversine já existe; a decisão agora afeta custo, precisão e limites de API.
 3. **Qual domínio próprio será conectado ao Vercel?** O endpoint técnico já está seguro, mas o endereço final de marca ainda precisa de decisão.
 4. **Aceitar o risco residual da ausência de proteção HIBP no plano Free, ou migrar de plano do Supabase antes de escalar cadastro?**
-5. **Modelo de comissão e repasse** (percentual fixo, por faixa, por plano; periodicidade e responsabilidade fiscal?) — não definido.
+5. **Modelo comercial [DECIDIDO]:** restaurante sem plano mensal pago fica no modelo Por comissão e paga 5% por pedido entregue; plano mensal pago e ativo isenta a comissão. A base considera produtos menos descontos aplicáveis aos produtos, sem taxa de entrega. A cobrança recorrente e os repasses ainda exigem implementação.
 6. **Qual gateway de pagamento adicional (se algum) priorizar depois de Mercado Pago validado?** Decide o timing da extração da interface de gateway (seção 16.2).
 7. **Cupom: quais regras antifraude específicas (do roadmap 4.5) são prioridade — limite por CPF, por dispositivo, por IP?**
 
@@ -729,7 +729,7 @@ Cada fase, por definição do próprio projeto, exige migration revisada + teste
 
 ## Top 10 gaps encontrados no sistema atual
 1. Checkout exige conta (sem modo convidado).
-2. Sem cobrança recorrente dos planos, comissão e repasses.
+2. Livro-razão de comissão por pedido e cálculo de 5% implementados; cobrança recorrente dos planos e liquidação/repasse ainda não implementados.
 3. Sem WhatsApp Business transacional.
 4. Sem e-mail transacional dedicado.
 5. Sem geocodificação/rota viária/geofencing.
@@ -754,7 +754,7 @@ Cada fase, por definição do próprio projeto, exige migration revisada + teste
 ## Top 10 prioridades de produto
 1. Decidir e implementar (ou descartar deliberadamente) checkout convidado.
 2. Implementar cobrança recorrente dos planos.
-3. Definir comissão, extrato, fechamento e repasses.
+3. Implementar cobrança recorrente dos planos, extrato detalhado, fechamento e liquidação/repasse das comissões.
 4. WhatsApp Business e e-mail transacionais.
 5. Geocodificação e cálculo de rota viária.
 6. Prova de entrega e agrupamento de corridas.
@@ -787,7 +787,7 @@ Cada fase, por definição do próprio projeto, exige migration revisada + teste
 
 ## Funcionalidades que ainda precisam ser implementadas
 - Checkout convidado (se decidido que sim).
-- Cobrança recorrente, comissão, extrato, fechamento e repasses.
+- Cobrança recorrente dos planos, extrato detalhado, fechamento e liquidação/repasse; o registro inicial de comissões por pedido já está implementado.
 - WhatsApp Business e e-mail transacional dedicado.
 - Geocodificação, rota viária e geofencing.
 - Agrupamento de corridas, prova de entrega e atribuição direta automática.
@@ -802,7 +802,7 @@ Ver seção 39 (Decisões em Aberto) — consolidada aqui por completude:
 2. Provedor de geocodificação e rota viária?
 3. Qual domínio próprio será conectado ao Vercel?
 4. Aceitar risco residual de HIBP no plano Free ou migrar de plano?
-5. Modelo de comissão, fechamento e repasse?
+5. Periodicidade de cobrança recorrente e calendário de liquidação/repasse das comissões?
 6. Segundo gateway de pagamento: qual e quando?
 7. Regras antifraude de cupom: quais critérios exatos?
 
