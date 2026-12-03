@@ -2,10 +2,20 @@
 
 const form = document.getElementById("recuperarForm");
 
-// Os destinos precisam corresponder exatamente à lista permitida no Supabase Auth.
-const URL_RECUPERACAO_SENHA = window.location.hostname === "site-delivery-42.vercel.app"
-    ? "https://site-delivery-42.vercel.app/html/nova-senha.html"
-    : "https://kayranporto.github.io/Pede-ja-delivery/html/nova-senha.html";
+// Usa a origem atual no ambiente local. Em produção, mantém os dois destinos
+// autorizados no Supabase Auth.
+const hostname = window.location.hostname.toLowerCase();
+const ambienteLocal =
+    hostname === "localhost"
+    || hostname === "[::1]"
+    || hostname === "127.0.0.1"
+    || hostname.startsWith("127.")
+    || hostname.endsWith(".localhost");
+const URL_RECUPERACAO_SENHA = ambienteLocal
+    ? new URL("html/nova-senha.html", window.location.origin + "/").href
+    : hostname === "site-delivery-42.vercel.app"
+        ? "https://site-delivery-42.vercel.app/html/nova-senha.html"
+        : "https://kayranporto.github.io/Pede-ja-delivery/html/nova-senha.html";
 
 function avisarRecuperacao(titulo, mensagem, tipo = "info", campo = null, tempo = 5000) {
     window.AppToast?.(titulo, mensagem, tipo, tempo);

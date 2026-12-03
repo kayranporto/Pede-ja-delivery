@@ -7,7 +7,9 @@ const accessToken = String(process.env.SUPABASE_ACCESS_TOKEN || "").trim();
 const siteUrl = "https://site-delivery-42.vercel.app/";
 const recoveryRedirectUrls = [
     `${siteUrl}html/nova-senha.html`,
-    "https://kayranporto.github.io/Pede-ja-delivery/html/nova-senha.html"
+    "https://kayranporto.github.io/Pede-ja-delivery/html/nova-senha.html",
+    "http://localhost:5500/html/nova-senha.html",
+    "http://127.0.0.1:5500/html/nova-senha.html"
 ];
 const adminInviteRedirectUrls = [
     `${siteUrl}html/admin.html`,

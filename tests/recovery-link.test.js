@@ -12,7 +12,7 @@ const read = (file) => {
     return fs.readFileSync(fs.existsSync(direct) ? direct : path.join(root, "html", file), "utf8");
 };
 
-test("link de recuperação usa os destinos Vercel e GitHub Pages autorizados no Supabase Auth", () => {
+test("link de recuperação usa a origem local ou os destinos autorizados em produção", () => {
     const script = read("js/pages/recuperar-senha.js");
     const html = read("recuperar-senha.html");
     const authConfig = read("supabase/config.toml");
@@ -20,11 +20,15 @@ test("link de recuperação usa os destinos Vercel e GitHub Pages autorizados no
     const siteUrl = "https://site-delivery-42.vercel.app/";
     const destinos = [
         `${siteUrl}html/nova-senha.html`,
-        "https://kayranporto.github.io/Pede-ja-delivery/html/nova-senha.html"
+        "https://kayranporto.github.io/Pede-ja-delivery/html/nova-senha.html",
+        "http://localhost:5500/html/nova-senha.html",
+        "http://127.0.0.1:5500/html/nova-senha.html"
     ];
 
     assert.ok(script.includes(`? "${destinos[0]}"`));
     assert.ok(script.includes(`: "${destinos[1]}";`));
+    assert.ok(script.includes('hostname === "localhost"'));
+    assert.ok(script.includes('new URL("html/nova-senha.html", window.location.origin + "/").href'));
     assert.ok(script.includes("const options = { redirectTo: URL_RECUPERACAO_SENHA };"));
     assert.ok(authConfig.includes(`site_url = "${siteUrl}"`));
     assert.ok(authConfig.includes(`additional_redirect_urls = ["${destinos.join('", "')}"`));
