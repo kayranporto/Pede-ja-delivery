@@ -38,7 +38,7 @@ jobs:
         run: npm run verify
 
       - name: Configurar Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Preparar arquivos públicos
         shell: bash
@@ -49,10 +49,13 @@ jobs:
           cp .nojekyll manifest.webmanifest robots.txt sitemap.xml sw.js _site/
 
       - name: Enviar artefato
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: _site
 
       - name: Publicar
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
